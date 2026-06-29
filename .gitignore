@@ -1,0 +1,24 @@
+# Build
+bin/
+obj/
+out/
+[Dd]ebug/
+[Rr]elease/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Banco SQLite gerado em runtime
+*.db
+*.db-shm
+*.db-wal
+
+# Ferramentas / agentes
+.claude/
+
+# Outros
+*.log

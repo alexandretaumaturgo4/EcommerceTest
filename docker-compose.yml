@@ -1,0 +1,52 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ecommerce-api
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      # SQLite gravado no volume para os dados persistirem entre execuções.
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/ecommerce.db
+    volumes:
+      - ecommerce-data:/app/data
+
+  # Análise estática. Opt-in via profile para não subir junto com a API:
+  #   docker compose --profile sonar up -d sonarqube
+  sonarqube:
+    image: sonarqube:lts-community
+    container_name: ecommerce-sonarqube
+    profiles: ["sonar"]
+    depends_on:
+      - sonar-db
+    ports:
+      - "9000:9000"
+    environment:
+      - SONAR_JDBC_URL=jdbc:postgresql://sonar-db:5432/sonar
+      - SONAR_JDBC_USERNAME=sonar
+      - SONAR_JDBC_PASSWORD=sonar
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-extensions:/opt/sonarqube/extensions
+      - sonarqube-logs:/opt/sonarqube/logs
+
+  sonar-db:
+    image: postgres:16
+    container_name: ecommerce-sonar-db
+    profiles: ["sonar"]
+    environment:
+      - POSTGRES_USER=sonar
+      - POSTGRES_PASSWORD=sonar
+      - POSTGRES_DB=sonar
+    volumes:
+      - sonar-db-data:/var/lib/postgresql/data
+
+volumes:
+  ecommerce-data:
+  sonarqube-data:
+  sonarqube-extensions:
+  sonarqube-logs:
+  sonar-db-data:
